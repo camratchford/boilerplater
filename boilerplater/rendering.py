@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from shutil import copy2
 from subprocess import PIPE, run
+from uuid import uuid4
+from datetime import datetime
 
 from jinja2 import FileSystemLoader, Template
 from magic import from_file
@@ -84,6 +86,8 @@ def render_template_data(
     )
     template_env.globals.update(**boilerplater_config.variables)
     defaults = {
+        "uuid4": uuid4,
+        "now": datetime.now,
         **boilerplater_config.variable_default_values,
         **template_config.variable_default_values,
     }
@@ -188,7 +192,7 @@ def render_project_template():
         if boilerplater_config.dry_run:
             continue
 
-        output_path.write_text(output_data.subtemplate.render(), encoding="utf-8")
+        output_path.write_text(output_data.subtemplate.render(output_path=output_path), encoding="utf-8")
         output_path.chmod(mode=output_data.subtemplate_path.stat().st_mode)
 
     execute_run_on_complete_scripts()

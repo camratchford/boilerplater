@@ -161,6 +161,16 @@ For example, `{{ environment: Choice(["dev", "staging", "prod"]) }}` renders a d
 
 The annotation is stripped before rendering - `{{ count: int }}` becomes `{{ count }}` at render time.
 
+### Pre-defined Variables and Functions
+
+At run-time the template context is loaded with the following:
+
+| Name        | Type     | Description                                                                     |
+|-------------|----------|---------------------------------------------------------------------------------|
+| now         | function | `datetime.datetime.now`                                                         |
+| uuid4       | function | `uuid.uuid4`                                                                    |
+| output_path | variable | A `pathlib.Path` instance pointing to the output path of the rendered template  | 
+
 ### Data Files
 
 Place any number of `.yaml` files in your data directory to pre-supply variables across all templates. 
@@ -178,7 +188,7 @@ github: mayorgamgee
 ## Modules & Add-ons
 
 Modules live in `--modules-dir`, one subdirectory per module, each with its own `boilerplater.yml`. 
-A module is itself a small template - its files are rendered and copied the same way a project template's are.
+A module is itself a small template - its files are rendered and copied the same way a project's templates are.
 
 A module is included in a project in one of two ways:
 
@@ -210,17 +220,17 @@ add_ons: ["docker"]
 Any project template or module may include a `boilerplater.yml` in its root directory to customize how it's processed. 
 All fields are optional.
 
-| Field                     | Applies to         | Description                                                                                     | Default                        |
-|---------------------------|--------------------|-------------------------------------------------------------------------------------------------|--------------------------------| 
-| `description`             | template, module   | Free-text description, shown in tooling                                                         | `""`                           |
-| `requirements`            | template, module   | Names of modules that must always be included                                                   | `[]`                           |
-| `variable_default_values` | template, module   | Default values offered for undeclared template variables                                        | `{}`                           |
-| `exclude_patterns`        | template, module   | Glob patterns for files to skip entirely                                                        | `["boilerplater.yml"]`         |
-| `force_copy_patterns`     | template, module   | Glob patterns for files to copy verbatim instead of rendering as Jinja2                         | `["*.j2"]`                     |
-| `cleanup_patterns`        | template, module   | Glob patterns, relative to the output directory, deleted after rendering completes              | `[".placeholder", ".gitkeep"]` |
-| `run_on_complete_scripts` | template, module   | Paths (relative to the output directory) to executable scripts run after rendering completes    | `[]`                           |
-| `add_ons`                 | template only      | Names of modules offered as an opt-in checklist before rendering                                | `[]`                           |
-| `target_categories`       | module only        | Categories the module is valid for; `"*"` for all                                               | `None` (module is unusable)    |
+| Field                                  | Applies to         | Description                                                                                     | Default                        |
+|----------------------------------------|--------------------|-------------------------------------------------------------------------------------------------|--------------------------------| 
+| `description`                          | template, module   | Free-text description, shown in tooling                                                         | `""`                           |
+| `requirements`                         | template, module   | Names of modules that must always be included                                                   | `[]`                           |
+| `variable_default_values` / `defaults` | template, module   | Default values offered for undeclared template variables                                        | `{}`                           |
+| `exclude_patterns`                     | template, module   | Glob patterns for files to skip entirely                                                        | `["boilerplater.yml"]`         |
+| `force_copy_patterns`                  | template, module   | Glob patterns for files to copy verbatim instead of rendering as Jinja2                         | `["*.j2"]`                     |
+| `cleanup_patterns`                     | template, module   | Glob patterns, relative to the output directory, deleted after rendering completes              | `[".placeholder", ".gitkeep"]` |
+| `run_on_complete_scripts`              | template, module   | Paths (relative to the output directory) to executable scripts run after rendering completes    | `[]`                           |
+| `add_ons`                              | template only      | Names of modules offered as an opt-in checklist before rendering                                | `[]`                           |
+| `target_categories`                    | module only        | Categories the module is valid for; `"*"` for all                                               | `None` (module is unusable)    |
 
 `name` and `category`/`path` are set automatically from the directory structure and don't need to be specified.
 

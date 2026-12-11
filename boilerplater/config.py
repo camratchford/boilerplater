@@ -18,8 +18,6 @@ from boilerplater.template_config import (
 
 logger = logging.getLogger(__name__)
 home = Path().home()
-default_templates_dir = home / ".local/opt/boilerplater/templates"
-default_data_dir = home / ".local/opt/boilerplater/data"
 
 
 class LogLevel(str, Enum):
@@ -32,8 +30,8 @@ class LogLevel(str, Enum):
 
 class BoilerplaterConfig(Config, metaclass=SingletonMetaclass):
     config_file: Path = None
-    templates_dir: Path | None = default_templates_dir.resolve()
-    data_dir: Path | None = default_data_dir.resolve()
+    templates_dir: Path | None = None
+    data_dir: Path | None = None
     modules_dir: Path | None = None
     _log_level: LogLevel = LogLevel.info
     dry_run: bool = False
@@ -76,7 +74,7 @@ class BoilerplaterConfig(Config, metaclass=SingletonMetaclass):
             env_trim_prefix=True,
             config_assign_attrs=False,
         )
-        if not self.modules_dir and self.templates_dir.joinpath("modules").exists():
+        if not self.modules_dir and isinstance(self.templates_dir, Path):
             self.modules_dir = self.templates_dir / "modules"
 
     def load_yaml(self, path: Path) -> dict[str, Any]:

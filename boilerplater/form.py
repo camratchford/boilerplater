@@ -120,7 +120,8 @@ class TemplateFormApp(App[dict[str, Any]]):
     """
 
     BINDINGS = [
-        Binding("enter", "submit", "Submit", priority=True),
+        Binding("ctrl+enter", "submit", "Submit", priority=True),
+        Binding("ctrl+s", "submit", "Submit"),
         Binding("escape", "quit_app", "Quit"),
     ]
 

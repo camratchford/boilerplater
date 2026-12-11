@@ -16,30 +16,33 @@ logger = logging.getLogger(__name__)
 logger.addHandler(RichHandler(show_time=False))
 
 
-default_templates_dir = (
-    Path().home().joinpath(".local/opt/boilerplater/templates").resolve()
-)
-default_data_dir = Path().home().joinpath(".local/opt/boilerplater/data").resolve()
+default_templates_dir = Path().home().joinpath(".local/opt/boilerplater/templates")
+default_data_dir = Path().home().joinpath(".local/opt/boilerplater/data")
 
 
 def get_templates_dir(ctx: Context):
-    if not ctx.params.get("templates_dir"):
-        return None
+    # From CLI
+    templates_dir = ctx.params.get("templates_dir")
 
-    templates_dir = Path(
-        str(ctx.params.get("templates_dir", boilerplater_config.templates_dir))
-    )
+    # From environment or config file
+    if templates_dir is None:
+        templates_dir = boilerplater_config.get("templates_dir")
+        boilerplater_config.templates_dir = templates_dir
 
-    if not templates_dir.resolve().is_dir():
-        return None
+    if isinstance(templates_dir, Path) and templates_dir.exists():
+        return templates_dir
 
-    return templates_dir
+    # default
+    if isinstance(default_templates_dir, Path) and default_templates_dir.exists():
+        return templates_dir
+
+    raise ValueError(f"Missing or invalid 'templates_dir' value: {templates_dir}")
 
 
 def complete_category(ctx: Context, incomplete: str):
-    templates_dir = get_templates_dir(ctx)
+    boilerplater_config.templates_dir = get_templates_dir(ctx)
     categories = [
-        directory for directory in templates_dir.iterdir() if directory.is_dir()
+        directory for directory in boilerplater_config.templates_dir.iterdir() if directory.exists()
     ]
     for path in categories:
         if path.name.startswith(incomplete) and path.name:
@@ -62,7 +65,7 @@ def complete_template(ctx: Context, incomplete: str):
     return ""
 
 
-def prompt_for_missing_cli_params(category: str, template: str):
+def prompt_for_missing_cli_params(templates_dir: Path, category: str, template: str):
     category_is_set = category is not None
     template_is_set = template is not None
 
@@ -76,7 +79,7 @@ def prompt_for_missing_cli_params(category: str, template: str):
             logger.info("Cancelled form input. Exiting.")
             raise SystemExit(0)
         category = Path(category_value["category"])
-        boilerplater_config.category = boilerplater_config.templates_dir / category
+        boilerplater_config.category = templates_dir / category
 
         template_choices = Choice(boilerplater_config.list_templates())
         template_value = run_form({"template": template_choices})
@@ -88,7 +91,7 @@ def prompt_for_missing_cli_params(category: str, template: str):
         )
 
     elif category_is_set and not template_is_set:
-        boilerplater_config.category = boilerplater_config.templates_dir / category
+        boilerplater_config.category = templates_dir / category
         if not boilerplater_config.category.exists():
             logger.error(f"Category '{boilerplater_config.category}' does not exist")
             raise SystemExit(1)
@@ -104,7 +107,7 @@ def prompt_for_missing_cli_params(category: str, template: str):
         )
 
     if template_is_set:
-        boilerplater_config.category = boilerplater_config.templates_dir / category
+        boilerplater_config.category = templates_dir / category
         boilerplater_config.project_template = boilerplater_config.category / template
         if not boilerplater_config.project_template.exists():
             logger.error(
@@ -132,19 +135,19 @@ def main(
         Option(
             "--templates-dir",
             help=f"Location of your project templates. "
-            f"[dim](default: {boilerplater_config.templates_dir.as_posix()})",
+            f"[dim](default: {boilerplater_config.templates_dir})",
             dir_okay=True,
         ),
-    ] = boilerplater_config.templates_dir,
+    ] = boilerplater_config.get("templates_dir"),
     data_dir: Annotated[
         Path,
         Option(
             "--data-dir",
             help="Location of your YAML variable files. "
-            f"[dim](default: {boilerplater_config.data_dir.as_posix()})",
+            f"[dim](default: {boilerplater_config.data_dir})",
             dir_okay=True,
         ),
-    ] = boilerplater_config.data_dir,
+    ] = boilerplater_config.get("data_dir"),
     modules_dir: Annotated[
         Path,
         Option(
@@ -153,7 +156,7 @@ def main(
             dir_okay=True,
             # envvar="BOILERPLATER_MODULES_DIR",
         ),
-    ] = boilerplater_config.modules_dir,
+    ] = boilerplater_config.get("modules_dir"),
     category: Annotated[
         Path | None,
         Option(
@@ -206,6 +209,8 @@ def main(
         boilerplater_config.load_from_file(boilerplater_config.config_file)
 
     boilerplater_config.templates_dir = templates_dir
+
+
     boilerplater_config.data_dir = data_dir
     boilerplater_config.modules_dir = modules_dir
     boilerplater_config.target_path = target_path
@@ -234,14 +239,7 @@ def main(
             if not boilerplater_config.dry_run:
                 boilerplater_config.modules_dir.mkdir(parents=True, mode=0o644)
 
-    if not len([i for i in boilerplater_config.templates_dir.iterdir()]):
-        logger.error(
-            f"Value for --templates-dir '{boilerplater_config.templates_dir}' is empty. No templates available. "
-            f"Use the --init option, or"
-        )
-        raise SystemExit(1)
-
-    prompt_for_missing_cli_params(category, project_template)
+    prompt_for_missing_cli_params(templates_dir, category, project_template)
     boilerplater_config.load_defaults()
 
     render_project_template()

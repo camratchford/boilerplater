@@ -15,7 +15,6 @@ class TestIsChoice:
     def test_bool_not_recognised(self):
         assert _is_choice(bool) is False
 
-
 class TestCoerce:
     def test_str(self):
         assert _coerce_to_type("hello", str) == "hello"
