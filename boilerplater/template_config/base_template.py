@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class SentinelNone:
@@ -16,7 +16,7 @@ class BaseTemplateConfig(BaseModel):
     path: Path | None = None
     requirements: list[str] | None = []
     available_modules: list[str] | None = None
-    variable_default_values: dict[str, Any] | None = {}
+    variable_default_values: dict[str, Any] | None = Field(default={}, alias="defaults")
     exclude_patterns: list[str] | None = [
         "boilerplater.yml",
     ]

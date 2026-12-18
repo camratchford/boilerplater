@@ -200,7 +200,15 @@ class TestSubmission:
     async def test_ctrl_s_submits(self):
         app = TemplateFormApp({"name": str}, defaults={"name": "hello"})
         async with app.run_test() as pilot:
-            await pilot.press("enter")
+            await pilot.press("ctrl+s")
+            await pilot.pause()
+
+        assert app.return_value == {"name": "hello"}
+
+    async def test_ctrl_enter_submits(self):
+        app = TemplateFormApp({"name": str}, defaults={"name": "hello"})
+        async with app.run_test() as pilot:
+            await pilot.press("ctrl+enter")
             await pilot.pause()
 
         assert app.return_value == {"name": "hello"}

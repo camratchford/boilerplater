@@ -5,7 +5,8 @@ from boilerplater.template_config.base_template import BaseTemplateConfig
 
 
 class ModuleTemplateConfig(BaseTemplateConfig):
-    target_categories: list[str] | str | None = None  # None for disabled '*' for all
+    target_categories: list[str] | str | None = None
+    """ None to disable the module, '*' for all """
 
     @model_validator(mode="after")
     def validate_categories(self) -> Self:
@@ -16,8 +17,9 @@ class ModuleTemplateConfig(BaseTemplateConfig):
         from boilerplater.config import BoilerplaterConfig
 
         boilerplater_config = BoilerplaterConfig()
+        all_categories = boilerplater_config.list_categories()
         if self.target_categories == "*":
-            self.target_categories = boilerplater_config.list_categories()
+            self.target_categories = all_categories
             return self
 
         if not hasattr(self.target_categories, "__iter__"):
@@ -25,7 +27,7 @@ class ModuleTemplateConfig(BaseTemplateConfig):
             return self
 
         for category in self.target_categories:
-            if category not in boilerplater_config.list_categories():
+            if category not in all_categories:
                 raise ValueError(f"No category with name: {category}")
 
         return self

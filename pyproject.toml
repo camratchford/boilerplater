@@ -25,7 +25,7 @@ classifiers = [
 
 requires-python = '>=3.10'
 dependencies = [
-    "byoconfig",
+    "byoconfig>=3.0.0",
     "jinja2",
     "typer",
     "click",
@@ -33,7 +33,8 @@ dependencies = [
     "python-magic",
     "python-slugify",
     "pyyaml",
-    "pydantic"
+    "pydantic",
+    "pathspec"
 ]
 
 [project.optional-dependencies]
