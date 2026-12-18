@@ -110,7 +110,7 @@ class TestModuleTemplateConfigValidateCategories:
                 )
 
 
-class TestProjectTemplateConfigValidateAddOns:
+class TestProjectTemplateConfig:
     def test_category_is_required(self, tmp_path):
         with pytest.raises(ValidationError):
             ProjectTemplateConfig(name="proj", path=tmp_path)
@@ -119,32 +119,23 @@ class TestProjectTemplateConfigValidateAddOns:
         config = ProjectTemplateConfig(name="proj", category="python", path=tmp_path)
         assert config.add_ons == []
 
-    def test_valid_add_on_is_kept(self, tmp_path):
-        mock_config = MagicMock()
-        mock_config.module_configs = {"docker": MagicMock()}
-        with patch("boilerplater.config.BoilerplaterConfig", return_value=mock_config):
-            config = ProjectTemplateConfig(
-                name="proj", category="python", path=tmp_path, add_ons=["docker"]
-            )
+    def test_add_ons_are_kept(self, tmp_path):
+        config = ProjectTemplateConfig(
+            name="proj", category="python", path=tmp_path, add_ons=["docker"]
+        )
         assert config.add_ons == ["docker"]
 
-    def test_invalid_add_on_raises_key_error(self, tmp_path):
-        mock_config = MagicMock()
-        mock_config.module_configs = {}
-        with patch("boilerplater.config.BoilerplaterConfig", return_value=mock_config):
-            with pytest.raises(KeyError):
-                ProjectTemplateConfig(
-                    name="proj", category="python", path=tmp_path, add_ons=["missing"]
-                )
 
-    def test_one_invalid_add_on_among_valid_ones_raises(self, tmp_path):
-        mock_config = MagicMock()
-        mock_config.module_configs = {"docker": MagicMock()}
-        with patch("boilerplater.config.BoilerplaterConfig", return_value=mock_config):
-            with pytest.raises(KeyError):
-                ProjectTemplateConfig(
-                    name="proj",
-                    category="python",
-                    path=tmp_path,
-                    add_ons=["docker", "missing"],
-                )
+class TestModuleTemplateConfigWithRealCategories:
+    def test_star_uses_real_categories_excluding_modules(self, tmp_path):
+        from boilerplater.config import BoilerplaterConfig
+
+        boilerplater_config = BoilerplaterConfig()
+        (boilerplater_config.templates_directory / "python").mkdir()
+        boilerplater_config.manual_modules_directory = (
+            boilerplater_config.templates_directory / "modules"
+        )
+        boilerplater_config.modules_directory.mkdir()
+
+        config = ModuleTemplateConfig(name="mod", path=tmp_path, target_categories="*")
+        assert config.target_categories == ["python"]

@@ -15,6 +15,7 @@ class TestIsChoice:
     def test_bool_not_recognised(self):
         assert _is_choice(bool) is False
 
+
 class TestCoerce:
     def test_str(self):
         assert _coerce_to_type("hello", str) == "hello"
@@ -199,7 +200,15 @@ class TestSubmission:
     async def test_ctrl_s_submits(self):
         app = TemplateFormApp({"name": str}, defaults={"name": "hello"})
         async with app.run_test() as pilot:
-            await pilot.press("enter")
+            await pilot.press("ctrl+s")
+            await pilot.pause()
+
+        assert app.return_value == {"name": "hello"}
+
+    async def test_ctrl_enter_submits(self):
+        app = TemplateFormApp({"name": str}, defaults={"name": "hello"})
+        async with app.run_test() as pilot:
+            await pilot.press("ctrl+enter")
             await pilot.pause()
 
         assert app.return_value == {"name": "hello"}
